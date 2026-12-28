@@ -296,19 +296,17 @@ def clean_bash_history_of_file(full_path):
     :return a tuple with before and after line count
     """
     with open(full_path) as bash_history_file_handler:
-        text = bash_history_file_handler.read()
-    lines = [line.strip() for line in text.split("\n") if line]
-    lines.reverse()
+        lines = bash_history_file_handler.readlines()
     seen = set()
     first_time_lines = []
-    for line in lines:
-        if line not in seen:
+    for line in reversed(lines):
+        line = line.strip()
+        if line and line not in seen:
             first_time_lines.append(line)
             seen.add(line)
-    first_time_lines.reverse()
     with tempfile.NamedTemporaryFile(delete=False) as temporary_file:
-        temporary_file.write(bytes("\n".join(first_time_lines), ENCODING))
-        temporary_file.write(bytes("\n", ENCODING))
+        for line in reversed(first_time_lines):
+            temporary_file.write(bytes(line + "\n", ENCODING))
     shutil.move(temporary_file.name, full_path)
     return len(lines), len(seen)
 
